@@ -1,6 +1,27 @@
 import { FC, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { App } from '../App'
+import ProPartnerLoginPage from '../pages/pro-partner-portal/LoginPage'
+import ProPartnerForgotPage from '../pages/pro-partner-portal/ForgotPage'
+import ProPartnerResetPage from '../pages/pro-partner-portal/ResetPage'
+import ProPartnerPasswordPage from '../pages/pro-partner-portal/PasswordPage'
+import ProPartnerAgreementPage from '../pages/pro-partner-portal/AgreementPage'
+import AdminOverviewPage from '../pages/pro-partner-portal/AdminOverviewPage'
+import AdminPartnersPage from '../pages/pro-partner-portal/AdminPartnersPage'
+import AdminOrdersPage from '../pages/pro-partner-portal/AdminOrdersPage'
+import AdminPayoutsPage from '../pages/pro-partner-portal/AdminPayoutsPage'
+import AdminTeamPage from '../pages/pro-partner-portal/AdminTeamPage'
+import AdminSettingsPage from '../pages/pro-partner-portal/AdminSettingsPage'
+import SalesLeadsPage from '../pages/pro-partner-portal/SalesLeadsPage'
+import SalesLeadDetailPage from '../pages/pro-partner-portal/SalesLeadDetailPage'
+import SalesPartnersPage from '../pages/pro-partner-portal/SalesPartnersPage'
+import SalesLinksPage from '../pages/pro-partner-portal/SalesLinksPage'
+import SalesPartnerProductsPage from '../pages/pro-partner-portal/SalesPartnerProductsPage'
+import PartnerDashboardPage from '../pages/pro-partner-portal/PartnerDashboardPage'
+import PartnerCouponsPage from '../pages/pro-partner-portal/PartnerCouponsPage'
+import PartnerOrdersPage from '../pages/pro-partner-portal/PartnerOrdersPage'
+import PartnerCommissionsPage from '../pages/pro-partner-portal/PartnerCommissionsPage'
+import PartnerProfilePage from '../pages/pro-partner-portal/PartnerProfilePage'
 import { AuthPage, Logout, isProPartnerOnlyUser, syncAndRouteProPartnerUser } from '../modules/auth'
 import * as OAuthCallbacks from '../modules/oAuthCallbacks'
 import { EmployeeAuthPage } from '../pages/employee/components/AuthPage'
@@ -94,6 +115,9 @@ const AppRoutes: FC = () => {
 		const admin = localStorage.getItem('admin')
 		let currentUrl = window.location.pathname
 		let extractedText = currentUrl.split('/')[1]
+		if (['admin', 'sales', 'partner', 'forgot', 'reset', 'password', 'agreement', 'login'].includes(extractedText)) {
+			return
+		}
 		const isLoginPage = currentUrl.includes('login')
 
 		// PRO PARTNER STRICT ACCESS GUARD:
@@ -275,6 +299,32 @@ const AppRoutes: FC = () => {
 						element={<Logout />}
 					/>
 
+					{/* Pro-Partner Portal routes (same-origin, token-authenticated via /pro-partner/v1) */}
+					<Route path='login/*' element={<ProPartnerLoginPage />} />
+					<Route path='forgot' element={<ProPartnerForgotPage />} />
+					<Route path='reset/:token' element={<ProPartnerResetPage />} />
+					<Route path='password' element={<ProPartnerPasswordPage />} />
+					<Route path='agreement/:token' element={<ProPartnerAgreementPage />} />
+					<Route path='admin' element={<AdminOverviewPage />} />
+					<Route path='admin/applications' element={<SalesLeadsPage />} />
+					<Route path='admin/applications/:id' element={<SalesLeadDetailPage />} />
+					<Route path='admin/partners' element={<AdminPartnersPage />} />
+					<Route path='admin/partners/:id/products' element={<SalesPartnerProductsPage />} />
+					<Route path='admin/orders' element={<AdminOrdersPage />} />
+					<Route path='admin/payouts' element={<AdminPayoutsPage />} />
+					<Route path='admin/team' element={<AdminTeamPage />} />
+					<Route path='admin/settings' element={<AdminSettingsPage />} />
+					<Route path='sales' element={<SalesLeadsPage />} />
+					<Route path='sales/lead/:id' element={<SalesLeadDetailPage />} />
+					<Route path='sales/partners' element={<SalesPartnersPage />} />
+					<Route path='sales/links' element={<SalesLinksPage />} />
+					<Route path='sales/partner/:id/products' element={<SalesPartnerProductsPage />} />
+					<Route path='partner' element={<PartnerDashboardPage />} />
+					<Route path='partner/coupons' element={<PartnerCouponsPage />} />
+					<Route path='partner/orders' element={<PartnerOrdersPage />} />
+					<Route path='partner/commissions' element={<PartnerCommissionsPage />} />
+					<Route path='partner/profile' element={<PartnerProfilePage />} />
+
 					{isAuthenticated ? (
 						<>
 							<Route
@@ -435,7 +485,7 @@ const AppRoutes: FC = () => {
 								element={<Navigate to='/rag/login' />}
 							/>
 							<Route
-								path='login/*'
+								path='login-old/*'
 								element={<AuthPage />}
 							/>
 							<Route
