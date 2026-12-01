@@ -108,6 +108,12 @@ export default function LoginPage() {
             </Link>
             <SubmitButton label='Sign in' busyLabel='Signing in...' loading={busy} />
           </div>
+          <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)', textAlign: 'center' }}>
+            <span className='small muted'>Want to become a Pro Partner? </span>
+            <Link to='/apply' className='small'>
+              Apply here
+            </Link>
+          </div>
         </form>
       </div>
     </PortalShell>

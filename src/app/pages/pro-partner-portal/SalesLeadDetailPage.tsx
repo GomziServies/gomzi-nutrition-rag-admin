@@ -37,7 +37,7 @@ export default function SalesLeadDetailPage() {
     setBankName(l.bank_name || '')
     setBankAccount(l.bank_account || '')
     setBankIfsc(l.bank_ifsc || '')
-    setPanNumber(l.pan_number || '')
+    setPanNumber(l.pan || l.pan_number || '')
     setAadhaarLast4(l.aadhaar_last4 || '')
     setUpiId(l.upi_id || '')
     setEarningPct(String(l.earning_pct ?? 0))
@@ -86,6 +86,7 @@ export default function SalesLeadDetailPage() {
         bank_account: bankAccount,
         bank_ifsc: bankIfsc,
         upi_id: upiId,
+        pan: panNumber,
         pan_number: panNumber,
         aadhaar_last4: aadhaarLast4,
         earning_pct: earningPct,
@@ -136,7 +137,10 @@ export default function SalesLeadDetailPage() {
 
   const lead = data?.lead
   const docsByKind: Record<string, any> = {}
-  for (const d of data?.docs || []) docsByKind[d.kind] = d
+  // Docs arrive sorted newest-first, so preserve the first entry for each kind when replacing files.
+  for (const d of data?.docs || []) {
+    if (!docsByKind[d.kind]) docsByKind[d.kind] = d
+  }
 
   return (
     <PortalShell user={user} title={lead ? lead.name : 'Application'} flash={msg} flashErr={err || error}>

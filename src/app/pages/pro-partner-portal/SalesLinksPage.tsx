@@ -18,7 +18,12 @@ export default function SalesLinksPage() {
             <div className='card'>
               <div className='codebox'>
                 <code>{data.link}</code>
-                <CopyButton text={data.link} label='Copy link' />
+                <div className='row' style={{ gap: 8 }}>
+                  <CopyButton text={data.link} label='Copy link' />
+                  <a className='btn ghost sm' href={data.link} target='_blank' rel='noreferrer'>
+                    Open link →
+                  </a>
+                </div>
               </div>
               <p className='small muted' style={{ margin: '10px 0 0' }}>
                 Tip: add your link to your WhatsApp status and Instagram bio.

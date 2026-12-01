@@ -56,7 +56,7 @@ export function PortalShell({
   flashErr?: string | null
   children: React.ReactNode
 }) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
   const [panelMenuOpen, setPanelMenuOpen] = useState(false)
@@ -82,7 +82,20 @@ export function PortalShell({
     : user?.role || 'partner'
 
   const nav = user ? NAV[activeKey] || NAV[user.role] || [] : []
-  const home = activeKey === 'owner' ? '/admin' : activeKey === 'sales' ? '/sales' : activeKey === 'partner' ? '/partner' : '/login'
+  const isPublicSelfRoute =
+    pathname === '/apply' ||
+    pathname.startsWith('/apply/') ||
+    pathname.startsWith('/agreement/') ||
+    (pathname === '/' && search.includes('ref='))
+  const home = !user
+    ? isPublicSelfRoute
+      ? `${pathname}${search}`
+      : '/login'
+    : activeKey === 'owner'
+    ? '/admin'
+    : activeKey === 'sales'
+    ? '/sales'
+    : '/partner'
   const roleLabel = activeKey === 'owner' ? 'Owner Admin' : activeKey === 'sales' ? 'Sales Portal' : 'Pro Partner'
   const currentPanel = panels.find((p) => p.key === activeKey) || panels[0]
 

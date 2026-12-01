@@ -1,6 +1,11 @@
 import { FC, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import { App } from '../App'
+import ProPartnerApplyPage from '../pages/pro-partner-portal/ApplyPage'
+import {
+	isProPartnerApplyLocation,
+	isProPartnerPortalLocation,
+} from '../pages/pro-partner-portal/portalRouting'
 import ProPartnerLoginPage from '../pages/pro-partner-portal/LoginPage'
 import ProPartnerForgotPage from '../pages/pro-partner-portal/ForgotPage'
 import ProPartnerResetPage from '../pages/pro-partner-portal/ResetPage'
@@ -57,6 +62,35 @@ import { TrainerPrivateRoutes } from './TrainerPrivateRoutes'
 
 const { PUBLIC_URL } = process.env
 
+export { isProPartnerApplyLocation, isProPartnerPortalLocation }
+
+const RootEntryRoute: FC<{ isAuthenticated: boolean; admin: string | null }> = ({
+	isAuthenticated,
+	admin,
+}) => {
+	const [searchParams] = useSearchParams()
+	if (searchParams.has('ref') || Boolean((searchParams.get('ref_code') || '').trim())) {
+		return <ProPartnerApplyPage />
+	}
+	if (!isAuthenticated) {
+		return <Navigate to='/login' replace />
+	}
+	return (
+		<Navigate
+			to={
+				isProPartnerOnlyUser() || admin === 'RAG_Pro_Partner'
+					? '/rag/pro-partner/coupons'
+					: admin === 'Employee'
+					? '/employee/dashboard'
+					: admin === 'HR'
+					? '/hr/dashboard'
+					: '/rag/dashboard'
+			}
+			replace
+		/>
+	)
+}
+
 const AppRoutes: FC = () => {
 	const [gomziNutritionToken, setGomziNutritionToken] = useState<string | null>(() =>
 		localStorage.getItem('auth_fg_group')
@@ -86,7 +120,12 @@ const AppRoutes: FC = () => {
 				if (isPartner) {
 					localStorage.removeItem('searchedURL')
 					const cur = window.location.pathname
-					if (!cur.startsWith('/rag/pro-partner') && !cur.includes('logout')) {
+					const search = window.location.search
+					if (
+						!cur.startsWith('/rag/pro-partner') &&
+						!cur.includes('logout') &&
+						!isProPartnerPortalLocation(cur, search)
+					) {
 						window.location.replace('/rag/pro-partner/coupons')
 					}
 				}
@@ -101,7 +140,7 @@ const AppRoutes: FC = () => {
 		const admin: any = localStorage.getItem('admin')
 		let currentUrl = window.location.pathname
 		const isLoginPage = currentUrl.includes('login')
-		if (isProPartnerOnlyUser()) {
+		if (isProPartnerOnlyUser() || isProPartnerPortalLocation(currentUrl, window.location.search)) {
 			localStorage.removeItem('searchedURL')
 			return
 		}
@@ -115,7 +154,7 @@ const AppRoutes: FC = () => {
 		const admin = localStorage.getItem('admin')
 		let currentUrl = window.location.pathname
 		let extractedText = currentUrl.split('/')[1]
-		if (['admin', 'sales', 'partner', 'forgot', 'reset', 'password', 'agreement', 'login'].includes(extractedText)) {
+		if (isProPartnerPortalLocation(currentUrl, window.location.search)) {
 			return
 		}
 		const isLoginPage = currentUrl.includes('login')
@@ -300,6 +339,17 @@ const AppRoutes: FC = () => {
 					/>
 
 					{/* Pro-Partner Portal routes (same-origin, token-authenticated via /pro-partner/v1) */}
+					<Route
+						path='/'
+						element={<RootEntryRoute isAuthenticated={isAuthenticated} admin={admin} />}
+					/>
+					<Route
+						path='pro-partner'
+						element={<RootEntryRoute isAuthenticated={isAuthenticated} admin={admin} />}
+					/>
+					<Route path='apply/*' element={<ProPartnerApplyPage />} />
+					<Route path='pro-partner/apply/*' element={<ProPartnerApplyPage />} />
+					<Route path='rag/pro-partner/apply/*' element={<ProPartnerApplyPage />} />
 					<Route path='login/*' element={<ProPartnerLoginPage />} />
 					<Route path='forgot' element={<ProPartnerForgotPage />} />
 					<Route path='reset/:token' element={<ProPartnerResetPage />} />
@@ -327,37 +377,6 @@ const AppRoutes: FC = () => {
 
 					{isAuthenticated ? (
 						<>
-							<Route
-								path='/'
-								element={
-									<Navigate
-										to={
-											isProPartnerOnlyUser() || admin === 'RAG_Pro_Partner'
-												? '/rag/pro-partner/coupons'
-												: admin === 'Employee'
-												? '/employee/dashboard'
-												/* : admin === 'Master'
-												? '/master/dashboard' */
-												: admin === 'HR'
-												? '/hr/dashboard'
-												/* : admin === 'Trainer'
-												? '/trainer/dashboard'
-												: admin === 'Account'
-												? '/account/dashboard'
-												: admin === 'Adajan-Branch'
-												? '/adajan-branch/dashboard'
-												: admin === 'GLS_Investor' || admin === 'Investor'
-												? '/gls-investor/dashboard'
-												: admin === 'Matrices'
-												? '/matrices/gls-report'
-												: admin === 'Automation'
-												? '/automation/broadcast/list' */
-												: '/rag/dashboard'
-										}
-										replace
-									/>
-								}
-							/>
 							{/* <Route
 								path='/tele/login'
 								element={<Navigate to='/automation/broadcast/list' />}

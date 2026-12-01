@@ -64,7 +64,14 @@ export async function ppRequest<T = any>(
     body,
   })
 
-  if (res.status === 401 && !path.startsWith('login') && !path.startsWith('forgot') && !path.startsWith('reset') && !path.startsWith('agreement')) {
+  if (
+    res.status === 401 &&
+    !path.startsWith('login') &&
+    !path.startsWith('forgot') &&
+    !path.startsWith('reset') &&
+    !path.startsWith('agreement') &&
+    !path.startsWith('apply')
+  ) {
     clearToken()
   }
 
