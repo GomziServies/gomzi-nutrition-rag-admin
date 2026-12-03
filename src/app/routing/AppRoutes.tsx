@@ -1,6 +1,32 @@
 import { FC, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import { App } from '../App'
+import ProPartnerApplyPage from '../pages/pro-partner-portal/ApplyPage'
+import {
+	isProPartnerApplyLocation,
+	isProPartnerPortalLocation,
+} from '../pages/pro-partner-portal/portalRouting'
+import ProPartnerLoginPage from '../pages/pro-partner-portal/LoginPage'
+import ProPartnerForgotPage from '../pages/pro-partner-portal/ForgotPage'
+import ProPartnerResetPage from '../pages/pro-partner-portal/ResetPage'
+import ProPartnerPasswordPage from '../pages/pro-partner-portal/PasswordPage'
+import ProPartnerAgreementPage from '../pages/pro-partner-portal/AgreementPage'
+import AdminOverviewPage from '../pages/pro-partner-portal/AdminOverviewPage'
+import AdminPartnersPage from '../pages/pro-partner-portal/AdminPartnersPage'
+import AdminOrdersPage from '../pages/pro-partner-portal/AdminOrdersPage'
+import AdminPayoutsPage from '../pages/pro-partner-portal/AdminPayoutsPage'
+import AdminTeamPage from '../pages/pro-partner-portal/AdminTeamPage'
+import AdminSettingsPage from '../pages/pro-partner-portal/AdminSettingsPage'
+import SalesLeadsPage from '../pages/pro-partner-portal/SalesLeadsPage'
+import SalesLeadDetailPage from '../pages/pro-partner-portal/SalesLeadDetailPage'
+import SalesPartnersPage from '../pages/pro-partner-portal/SalesPartnersPage'
+import SalesLinksPage from '../pages/pro-partner-portal/SalesLinksPage'
+import SalesPartnerProductsPage from '../pages/pro-partner-portal/SalesPartnerProductsPage'
+import PartnerDashboardPage from '../pages/pro-partner-portal/PartnerDashboardPage'
+import PartnerCouponsPage from '../pages/pro-partner-portal/PartnerCouponsPage'
+import PartnerOrdersPage from '../pages/pro-partner-portal/PartnerOrdersPage'
+import PartnerCommissionsPage from '../pages/pro-partner-portal/PartnerCommissionsPage'
+import PartnerProfilePage from '../pages/pro-partner-portal/PartnerProfilePage'
 import { AuthPage, Logout, isProPartnerOnlyUser, syncAndRouteProPartnerUser } from '../modules/auth'
 import * as OAuthCallbacks from '../modules/oAuthCallbacks'
 import { EmployeeAuthPage } from '../pages/employee/components/AuthPage'
@@ -36,6 +62,35 @@ import { TrainerPrivateRoutes } from './TrainerPrivateRoutes'
 
 const { PUBLIC_URL } = process.env
 
+export { isProPartnerApplyLocation, isProPartnerPortalLocation }
+
+const RootEntryRoute: FC<{ isAuthenticated: boolean; admin: string | null }> = ({
+	isAuthenticated,
+	admin,
+}) => {
+	const [searchParams] = useSearchParams()
+	if (searchParams.has('ref') || Boolean((searchParams.get('ref_code') || '').trim())) {
+		return <ProPartnerApplyPage />
+	}
+	if (!isAuthenticated) {
+		return <Navigate to='/login' replace />
+	}
+	return (
+		<Navigate
+			to={
+				isProPartnerOnlyUser() || admin === 'RAG_Pro_Partner'
+					? '/rag/pro-partner/coupons'
+					: admin === 'Employee'
+					? '/employee/dashboard'
+					: admin === 'HR'
+					? '/hr/dashboard'
+					: '/rag/dashboard'
+			}
+			replace
+		/>
+	)
+}
+
 const AppRoutes: FC = () => {
 	const [gomziNutritionToken, setGomziNutritionToken] = useState<string | null>(() =>
 		localStorage.getItem('auth_fg_group')
@@ -65,7 +120,12 @@ const AppRoutes: FC = () => {
 				if (isPartner) {
 					localStorage.removeItem('searchedURL')
 					const cur = window.location.pathname
-					if (!cur.startsWith('/rag/pro-partner') && !cur.includes('logout')) {
+					const search = window.location.search
+					if (
+						!cur.startsWith('/rag/pro-partner') &&
+						!cur.includes('logout') &&
+						!isProPartnerPortalLocation(cur, search)
+					) {
 						window.location.replace('/rag/pro-partner/coupons')
 					}
 				}
@@ -80,7 +140,7 @@ const AppRoutes: FC = () => {
 		const admin: any = localStorage.getItem('admin')
 		let currentUrl = window.location.pathname
 		const isLoginPage = currentUrl.includes('login')
-		if (isProPartnerOnlyUser()) {
+		if (isProPartnerOnlyUser() || isProPartnerPortalLocation(currentUrl, window.location.search)) {
 			localStorage.removeItem('searchedURL')
 			return
 		}
@@ -94,6 +154,9 @@ const AppRoutes: FC = () => {
 		const admin = localStorage.getItem('admin')
 		let currentUrl = window.location.pathname
 		let extractedText = currentUrl.split('/')[1]
+		if (isProPartnerPortalLocation(currentUrl, window.location.search)) {
+			return
+		}
 		const isLoginPage = currentUrl.includes('login')
 
 		// PRO PARTNER STRICT ACCESS GUARD:
@@ -275,39 +338,45 @@ const AppRoutes: FC = () => {
 						element={<Logout />}
 					/>
 
+					{/* Pro-Partner Portal routes (same-origin, token-authenticated via /pro-partner/v1) */}
+					<Route
+						path='/'
+						element={<RootEntryRoute isAuthenticated={isAuthenticated} admin={admin} />}
+					/>
+					<Route
+						path='pro-partner'
+						element={<RootEntryRoute isAuthenticated={isAuthenticated} admin={admin} />}
+					/>
+					<Route path='apply/*' element={<ProPartnerApplyPage />} />
+					<Route path='pro-partner/apply/*' element={<ProPartnerApplyPage />} />
+					<Route path='rag/pro-partner/apply/*' element={<ProPartnerApplyPage />} />
+					<Route path='login/*' element={<ProPartnerLoginPage />} />
+					<Route path='forgot' element={<ProPartnerForgotPage />} />
+					<Route path='reset/:token' element={<ProPartnerResetPage />} />
+					<Route path='password' element={<ProPartnerPasswordPage />} />
+					<Route path='agreement/:token' element={<ProPartnerAgreementPage />} />
+					<Route path='admin' element={<AdminOverviewPage />} />
+					<Route path='admin/applications' element={<SalesLeadsPage />} />
+					<Route path='admin/applications/:id' element={<SalesLeadDetailPage />} />
+					<Route path='admin/partners' element={<AdminPartnersPage />} />
+					<Route path='admin/partners/:id/products' element={<SalesPartnerProductsPage />} />
+					<Route path='admin/orders' element={<AdminOrdersPage />} />
+					<Route path='admin/payouts' element={<AdminPayoutsPage />} />
+					<Route path='admin/team' element={<AdminTeamPage />} />
+					<Route path='admin/settings' element={<AdminSettingsPage />} />
+					<Route path='sales' element={<SalesLeadsPage />} />
+					<Route path='sales/lead/:id' element={<SalesLeadDetailPage />} />
+					<Route path='sales/partners' element={<SalesPartnersPage />} />
+					<Route path='sales/links' element={<SalesLinksPage />} />
+					<Route path='sales/partner/:id/products' element={<SalesPartnerProductsPage />} />
+					<Route path='partner' element={<PartnerDashboardPage />} />
+					<Route path='partner/coupons' element={<PartnerCouponsPage />} />
+					<Route path='partner/orders' element={<PartnerOrdersPage />} />
+					<Route path='partner/commissions' element={<PartnerCommissionsPage />} />
+					<Route path='partner/profile' element={<PartnerProfilePage />} />
+
 					{isAuthenticated ? (
 						<>
-							<Route
-								path='/'
-								element={
-									<Navigate
-										to={
-											isProPartnerOnlyUser() || admin === 'RAG_Pro_Partner'
-												? '/rag/pro-partner/coupons'
-												: admin === 'Employee'
-												? '/employee/dashboard'
-												/* : admin === 'Master'
-												? '/master/dashboard' */
-												: admin === 'HR'
-												? '/hr/dashboard'
-												/* : admin === 'Trainer'
-												? '/trainer/dashboard'
-												: admin === 'Account'
-												? '/account/dashboard'
-												: admin === 'Adajan-Branch'
-												? '/adajan-branch/dashboard'
-												: admin === 'GLS_Investor' || admin === 'Investor'
-												? '/gls-investor/dashboard'
-												: admin === 'Matrices'
-												? '/matrices/gls-report'
-												: admin === 'Automation'
-												? '/automation/broadcast/list' */
-												: '/rag/dashboard'
-										}
-										replace
-									/>
-								}
-							/>
 							{/* <Route
 								path='/tele/login'
 								element={<Navigate to='/automation/broadcast/list' />}
@@ -435,7 +504,7 @@ const AppRoutes: FC = () => {
 								element={<Navigate to='/rag/login' />}
 							/>
 							<Route
-								path='login/*'
+								path='login-old/*'
 								element={<AuthPage />}
 							/>
 							<Route

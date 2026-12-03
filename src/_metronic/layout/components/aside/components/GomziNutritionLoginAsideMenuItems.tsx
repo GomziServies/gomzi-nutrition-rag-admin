@@ -12,6 +12,7 @@ import {
 	faJar,
 	faWarehouse,
 } from '@fortawesome/free-solid-svg-icons'
+import { PRO_PARTNER_PORTAL_URL } from '../../../../../app/constants/base_URL'
 import { AsideMenuItem } from '../AsideMenuItem'
 import { AsideMenuItemWithSub } from '../AsideMenuItemWithSub'
 
@@ -202,13 +203,13 @@ export function GomziNutritionLoginAsideMenuItems() {
 				title='Pro-Partner'
 				Icon={faCoins}>
 				<AsideMenuItem
-					to='/rag/pro-partner/applications'
+					to='/sales'
 					title='Applications'
 					hasBullet={true}
 				/>
 				<AsideMenuItem
-					to='/rag/pro-partner/coupons'
-					title='Generate Coupon'
+					to='/admin'
+					title='Partners & Coupons'
 					hasBullet={true}
 				/>
 			</AsideMenuItemWithSub>

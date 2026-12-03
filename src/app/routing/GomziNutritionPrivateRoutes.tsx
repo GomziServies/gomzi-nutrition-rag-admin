@@ -1,4 +1,8 @@
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+
+const ExternalProPartnerRedirect = ({ path = '/admin' }: { path?: string }) => (
+	<Navigate to={path} replace />
+)
 import { MasterLayout } from '../../_metronic/layout/MasterLayout'
 import { isProPartnerOnlyUser, isUserAdmin } from '../modules/auth'
 import Transactions from '../pages/account/transactions/transactions'
@@ -692,66 +696,13 @@ const GomziNutritionPrivateRoutes = () => {
 					path='pro-partner/dashboard'
 					element={<Navigate to='/rag/pro-partner/coupons' replace />}
 				/>
-				<Route
-					path='pro-partner/applications'
-					element={
-						isAdmin ? (
-							<ProPartnerInquiry />
-						) : (
-							<Navigate to='/rag/pro-partner/coupons' replace />
-						)
-					}
-				/>
-				<Route
-					path='pro-partner/coupons'
-					element={
-						isAdmin ? (
-							<AdminOrPartnerCoupons />
-						) : canAccessProPartner ? (
-							<ProPartnerCoupons />
-						) : (
-							<Navigate to='/employee/dashboard' replace />
-						)
-					}
-				/>
-				<Route
-					path='pro-partner/generate-coupon'
-					element={<ManageCoupon />}
-				/>
-				<Route
-					path='pro-partner/partner-view'
-					element={<ProPartnerCoupons />}
-				/>
-				<Route
-					path='pro-partner/commissions'
-					element={
-						canAccessProPartner ? (
-							<ProPartnerCommissions />
-						) : (
-							<Navigate to='/employee/dashboard' replace />
-						)
-					}
-				/>
-				<Route
-					path='pro-partner/orders'
-					element={
-						canAccessProPartner ? (
-							<ProPartnerOrders />
-						) : (
-							<Navigate to='/employee/dashboard' replace />
-						)
-					}
-				/>
-				<Route
-					path='pro-partner/settings'
-					element={
-						canAccessProPartner ? (
-							<ProPartnerSettings />
-						) : (
-							<Navigate to='/employee/dashboard' replace />
-						)
-					}
-				/>
+				<Route path='pro-partner/applications' element={<ExternalProPartnerRedirect path='/sales' />} />
+				<Route path='pro-partner/coupons' element={<ExternalProPartnerRedirect path={isAdmin ? '/admin' : '/partner'} />} />
+				<Route path='pro-partner/generate-coupon' element={<ExternalProPartnerRedirect path='/admin/partners' />} />
+				<Route path='pro-partner/partner-view' element={<ExternalProPartnerRedirect path='/partner' />} />
+				<Route path='pro-partner/commissions' element={<ExternalProPartnerRedirect path='/partner/commissions' />} />
+				<Route path='pro-partner/orders' element={<ExternalProPartnerRedirect path='/partner/orders' />} />
+				<Route path='pro-partner/settings' element={<ExternalProPartnerRedirect path='/partner/profile' />} />
 				<Route
 					path='pro-partner/change-password'
 					element={<Navigate to='/rag/pro-partner/settings' replace />}

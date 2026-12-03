@@ -89,12 +89,9 @@ const AsideMenuItem: FC<Props & WithChildren> = ({
 		return <FontAwesomeIcon icon={Icon as any} className='fs-2' />
 	}
 
-	const linkContent = (
-		<Link
-			className={clsx('menu-link without-sub', { active: isActive })}
-			to={to}
-			onMouseEnter={() => iconRef.current?.startAnimation?.()}
-			onMouseLeave={() => iconRef.current?.stopAnimation?.()}>
+	const isExternal = /^https?:\/\//i.test(to)
+	const linkInner = (
+		<>
 			{hasBullet && (
 				<span className='menu-bullet'>
 					<span className='bullet bullet-dot'></span>
@@ -106,6 +103,25 @@ const AsideMenuItem: FC<Props & WithChildren> = ({
 			{badge !== undefined && badge !== null && (
 				<span className='gz-menu-badge'>{badge}</span>
 			)}
+		</>
+	)
+	const linkContent = isExternal ? (
+		<a
+			className='menu-link without-sub'
+			href={to}
+			target='_blank'
+			rel='noopener noreferrer'
+			onMouseEnter={() => iconRef.current?.startAnimation?.()}
+			onMouseLeave={() => iconRef.current?.stopAnimation?.()}>
+			{linkInner}
+		</a>
+	) : (
+		<Link
+			className={clsx('menu-link without-sub', { active: isActive })}
+			to={to}
+			onMouseEnter={() => iconRef.current?.startAnimation?.()}
+			onMouseLeave={() => iconRef.current?.stopAnimation?.()}>
+			{linkInner}
 		</Link>
 	)
 

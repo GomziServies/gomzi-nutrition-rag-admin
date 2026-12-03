@@ -1,4 +1,5 @@
 /* eslint-disable react/jsx-no-target-blank */
+import { PRO_PARTNER_PORTAL_URL } from '../../../../../app/constants/base_URL'
 import { AsideMenuItem } from '../AsideMenuItem'
 import { AsideMenuItemWithSub } from '../AsideMenuItemWithSub'
 import {
@@ -437,13 +438,13 @@ export function GomziNutritionAsideMenuItems() {
 				title='Pro-Partner'
 				Icon={SparklesIcon}>
 				<AsideMenuItem
-					to='/rag/pro-partner/applications'
+					to='/sales'
 					title='Applications'
 					hasBullet={true}
 				/>
 				<AsideMenuItem
-					to='/rag/pro-partner/coupons'
-					title='Generate Coupon'
+					to='/admin'
+					title='Partners & Coupons'
 					hasBullet={true}
 				/>
 			</AsideMenuItemWithSub>

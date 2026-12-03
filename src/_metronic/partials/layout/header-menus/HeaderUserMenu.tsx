@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { getProfile } from '../../../../app/Functions/FGGroup'
 import { getProfile as portalProfile } from '../../../../app/Functions/FWG'
 import { GetMyAuthority } from '../../../../app/Functions/FGGroup/RBAC'
+import { PRO_PARTNER_PORTAL_URL } from '../../../../app/constants/base_URL'
 import { isProPartnerOnlyUser, isUserAdmin, checkUserHasAssignedCoupon } from '../../../../app/modules/auth'
 import { toAbsoluteUrl } from '../../../helpers'
 
@@ -40,7 +41,7 @@ export const ALL_PANELS: PanelDef[] = [
 		id: 'rag-pro-partner',
 		name: 'RAG Pro Partner',
 		code: 'RAG_Pro_Partner',
-		path: '/rag/pro-partner/coupons',
+		path: '/admin',
 		icon: 'bi-shield-check',
 		color: '#78350F',
 		category: 'Coupons & Commission',
@@ -310,6 +311,10 @@ const HeaderUserMenu: FC = () => {
 	}, [])
 
 	const handleSwitchPanel = (panel: PanelDef) => {
+		if (/^https?:\/\//i.test(panel.path)) {
+			window.open(panel.path, '_blank', 'noopener,noreferrer')
+			return
+		}
 		localStorage.setItem('admin', panel.code)
 		localStorage.setItem('admin_type', panel.code)
 		if (panel.id === 'employee') {
@@ -342,7 +347,7 @@ const HeaderUserMenu: FC = () => {
 			window.location.href = '/investor/login'
 		*/
 		} else {
-			window.location.href = '/login'
+			window.location.href = '/login-old'
 		}
 	}
 
