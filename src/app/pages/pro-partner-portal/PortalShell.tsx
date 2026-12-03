@@ -474,7 +474,7 @@ export function FormDropdown({
   )
 }
 
-function DiscountTypeSelect({
+export function DiscountTypeSelect({
   value,
   productName,
   onChange,
@@ -564,7 +564,7 @@ export function ProductCouponTable({
   const [couponCode, setCouponCode] = useState(coupon?.coupon_code || partner?.ref_code || '')
   const [title, setTitle] = useState(coupon?.title || 'RAG Pro Partner Discount')
   const [discountType, setDiscountType] = useState<'percent' | 'flat'>(coupon?.discount_type === 'flat' ? 'flat' : 'percent')
-  const [discount, setDiscount] = useState(String(coupon?.discount ?? 10))
+  const [discount, setDiscount] = useState(String(coupon?.discount ?? 0))
   const [maxUsage, setMaxUsage] = useState(String(coupon?.max_usage_count || 1000))
   const [expiredAt, setExpiredAt] = useState(defaultExpiry)
   const [scope, setScope] = useState<'ALL' | 'SPECIFIC_PRODUCTS'>(
@@ -767,7 +767,7 @@ export function ProductCouponTable({
             {visible.map((p) => {
               const pid = String(p.id)
               const isChecked = selected.has(pid)
-              const entry = discMap[pid] || { discount_type: 'percent' as const, discount: String(discount ?? 10) }
+              const entry = discMap[pid] || { discount_type: 'percent' as const, discount: String(discount ?? 0) }
               return (
                 <tr key={pid}>
                   <td>
@@ -799,7 +799,7 @@ export function ProductCouponTable({
                           ...prev,
                           [pid]: {
                             discount_type: next,
-                            discount: prev[pid]?.discount ?? String(discount ?? 10),
+                            discount: prev[pid]?.discount ?? String(discount ?? 0),
                           },
                         }))
                       }

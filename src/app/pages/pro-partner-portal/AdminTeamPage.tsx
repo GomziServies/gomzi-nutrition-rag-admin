@@ -88,7 +88,7 @@ export default function AdminTeamPage() {
                         <td>{m.role}</td>
                         <td>
                           {refLink ? (
-                            <div className='row' style={{ gap: 6, alignItems: 'center' }}>
+                            <div className='team-inline'>
                               <code>{m.ref_code}</code>
                               <CopyButton text={refLink} />
                             </div>
@@ -105,7 +105,7 @@ export default function AdminTeamPage() {
                           )}
                         </td>
                         <td>
-                          <div className='row' style={{ gap: 6 }}>
+                          <div className='team-inline'>
                             <ConfirmButton
                               label={m.active ? 'Disable' : 'Enable'}
                               ask={`${m.active ? 'Disable' : 'Enable'} ${m.name}?`}
