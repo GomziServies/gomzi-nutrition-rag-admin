@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { DOC_KINDS, dt, ppRequest, STAGES } from './api'
+import { buildCameThroughOptions, DOC_KINDS, dt, getCameThroughValue, parseCameThroughPayload, ppRequest, STAGES } from './api'
 import { ConfirmButton, CopyButton, DocUploadField, FormDropdown, PortalShell, StageBadge, SubmitButton } from './PortalShell'
 import { usePortalData } from './usePortalData'
 
@@ -18,6 +18,9 @@ export default function SalesLeadDetailPage() {
   const [stage, setStage] = useState('new')
   const [savingStage, setSavingStage] = useState(false)
 
+  const [cameThrough, setCameThrough] = useState('src:direct')
+  const [savingCameThrough, setSavingCameThrough] = useState(false)
+
   const [bankHolder, setBankHolder] = useState('')
   const [bankName, setBankName] = useState('')
   const [bankAccount, setBankAccount] = useState('')
@@ -33,6 +36,7 @@ export default function SalesLeadDetailPage() {
     const l = data?.lead
     if (!l) return
     setStage(l.stage || 'new')
+    setCameThrough(getCameThroughValue(l, data?.cameThroughUsers))
     setBankHolder(l.bank_holder || l.name || '')
     setBankName(l.bank_name || '')
     setBankAccount(l.bank_account || '')
@@ -70,6 +74,23 @@ export default function SalesLeadDetailPage() {
       setMsg(res.data?.message || 'Stage updated.')
       reload()
     } else setErr(res.data?.message || 'Failed.')
+  }
+
+  const handleCameThrough = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (savingCameThrough || !cameThrough) return
+    setSavingCameThrough(true)
+    setMsg('')
+    setErr('')
+    const res = await ppRequest(`sales/leads/${id}/came-through`, {
+      method: 'POST',
+      body: parseCameThroughPayload(cameThrough),
+    })
+    setSavingCameThrough(false)
+    if (res.ok) {
+      setMsg(res.data?.message || 'Came through updated.')
+      reload()
+    } else setErr(res.data?.message || 'Failed to update Came through.')
   }
 
   const handleDetails = async (e: React.FormEvent) => {
@@ -171,7 +192,29 @@ export default function SalesLeadDetailPage() {
                   <dt>Profile</dt>
                   <dd>
                     Clients: {lead.clients_range || '—'} · Certified: {lead.certified || '—'}{' '}
-                    {lead.institute ? `(${lead.institute})` : ''} · Source: {lead.source || 'direct'}
+                    {lead.institute ? `(${lead.institute})` : ''}
+                  </dd>
+                  <dt>Came through</dt>
+                  <dd>
+                    {user?.role === 'owner' ? (
+                      <form onSubmit={handleCameThrough} className='row' style={{ gap: 8, alignItems: 'center' }}>
+                        <FormDropdown
+                          compact
+                          value={cameThrough}
+                          ariaLabel='Came through'
+                          onChange={setCameThrough}
+                          options={buildCameThroughOptions(data?.cameThroughUsers)}
+                        />
+                        <SubmitButton
+                          label='Save'
+                          busyLabel='Saving...'
+                          loading={savingCameThrough}
+                          className='btn sm ghost'
+                        />
+                      </form>
+                    ) : (
+                      <span>{lead.source_label || lead.source || 'Direct'}</span>
+                    )}
                   </dd>
                 </dl>
               </div>
