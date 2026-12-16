@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { dt, inr, ppRequest } from './api'
-import { ConfirmButton, PortalShell, PortalSkeleton } from './PortalShell'
+import { buildCameThroughOptions, dt, getCameThroughValue, inr, parseCameThroughPayload, ppRequest } from './api'
+import { ConfirmButton, FormDropdown, PortalShell, PortalSkeleton } from './PortalShell'
 import { usePortalData } from './usePortalData'
 
 export default function AdminPartnersPage() {
@@ -12,6 +12,34 @@ export default function AdminPartnersPage() {
   const { user, data, loading, error, reload } = usePortalData<any>(endpoint, [search])
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const [editingLeadId, setEditingLeadId] = useState<number | null>(null)
+  const [cameThroughVal, setCameThroughVal] = useState('src:direct')
+  const [savingCameThrough, setSavingCameThrough] = useState(false)
+
+  const startEditCameThrough = (p: any) => {
+    if (!p.lead_id) return
+    setEditingLeadId(p.lead_id)
+    setCameThroughVal(getCameThroughValue(p, cameThroughUsers))
+  }
+
+  const saveCameThrough = async (leadId: number) => {
+    if (savingCameThrough || !cameThroughVal) return
+    setSavingCameThrough(true)
+    setMsg('')
+    setErr('')
+    const res = await ppRequest(`sales/leads/${leadId}/came-through`, {
+      method: 'POST',
+      body: parseCameThroughPayload(cameThroughVal),
+    })
+    setSavingCameThrough(false)
+    if (res.ok) {
+      setMsg(res.data?.message || 'Came through updated.')
+      setEditingLeadId(null)
+      reload()
+    } else {
+      setErr(res.data?.message || 'Failed to update Came through.')
+    }
+  }
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,6 +69,7 @@ export default function AdminPartnersPage() {
   }
 
   const partners = data?.partners || []
+  const cameThroughUsers = data?.cameThroughUsers || []
 
   return (
     <PortalShell user={user} title='Partners' flash={msg} flashErr={err || error}>
@@ -84,6 +113,7 @@ export default function AdminPartnersPage() {
                   <th>Partner</th>
                   <th>Coupon</th>
                   <th>City</th>
+                  <th>Came through</th>
                   <th>Accepted by</th>
                   <th>Orders</th>
                   <th>Sales</th>
@@ -95,7 +125,7 @@ export default function AdminPartnersPage() {
               <tbody>
                 {!partners.length && (
                   <tr>
-                    <td colSpan={9} className='muted'>
+                    <td colSpan={10} className='muted'>
                       {search ? 'No partners match your search.' : 'No partners yet.'}
                     </td>
                   </tr>
@@ -124,6 +154,52 @@ export default function AdminPartnersPage() {
                         <strong>{code || '—'}</strong>
                       </td>
                       <td>{p.city || '—'}</td>
+                      <td className='small'>
+                        {editingLeadId === p.lead_id && p.lead_id ? (
+                          <div className='came-through-editor'>
+                            <FormDropdown
+                              compact
+                              value={cameThroughVal}
+                              ariaLabel={`Came through for ${p.name}`}
+                              onChange={setCameThroughVal}
+                              options={buildCameThroughOptions(cameThroughUsers)}
+                            />
+                            <button
+                              type='button'
+                              className='btn sm'
+                              disabled={savingCameThrough}
+                              onClick={() => saveCameThrough(p.lead_id)}
+                            >
+                              {savingCameThrough ? 'Saving...' : 'Save'}
+                            </button>
+                            <button
+                              type='button'
+                              className='btn sm ghost'
+                              disabled={savingCameThrough}
+                              onClick={() => setEditingLeadId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className='came-through-cell'>
+                            <span>{p.source_label || 'Direct'}</span>
+                            {p.lead_id && (
+                              <button
+                                type='button'
+                                className='came-through-edit-btn'
+                                title='Change Came through'
+                                aria-label={`Change Came through for ${p.name}`}
+                                onClick={() => startEditCameThrough(p)}
+                              >
+                                <svg viewBox='0 0 24 24' aria-hidden='true'>
+                                  <path d='M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z' />
+                                </svg>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
                       <td className='small'>{p.accepted_by_name || '—'}</td>
                       <td>{p.orders ?? 0}</td>
                       <td>{inr(p.sales)}</td>

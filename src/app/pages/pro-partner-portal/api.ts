@@ -148,3 +148,32 @@ export function dShort(s: any) {
     timeZone: 'Asia/Kolkata',
   })
 }
+
+export function getCameThroughValue(
+  item: { ref_user_id?: any; lead_ref_user_id?: any; source?: string; lead_source?: string },
+  users: any[] = []
+) {
+  const salesUsers = (users || []).filter((u: any) => u.role === 'sales')
+  const uid = Number(item?.ref_user_id ?? item?.lead_ref_user_id) || 0
+  if (uid && salesUsers.some((u: any) => Number(u.id) === uid)) {
+    return `user:${uid}`
+  }
+  return salesUsers.length ? `user:${salesUsers[0].id}` : ''
+}
+
+export function buildCameThroughOptions(users: any[] = []) {
+  const salesOptions = (users || [])
+    .filter((u: any) => u.role === 'sales')
+    .map((u: any) => ({
+      value: `user:${u.id}`,
+      label: `Sales: ${u.name}${u.ref_code ? ` (${u.ref_code})` : ''}`,
+    }))
+  return salesOptions.length ? salesOptions : [{ value: '', label: 'No active sales persons' }]
+}
+
+export function parseCameThroughPayload(val: string) {
+  if (val.startsWith('user:')) {
+    return { ref_user_id: Number(val.slice(5)), source: 'referral' }
+  }
+  return { ref_user_id: null, source: val.startsWith('src:') ? val.slice(4) : 'direct' }
+}
